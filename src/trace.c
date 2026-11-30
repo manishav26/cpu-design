@@ -1,20 +1,9 @@
-/*
- * trace.c -- read-only display of the CPU while a program runs.
- *
- * For every instruction it prints:
- *   1. the three clock ticks (FETCH, DECODE, EXECUTE) with the bus and ALU
- *   2. the CPU contents: GPR, SPR, ALU, flags
- *   3. the RAM block as  address | binary | hex | ASCII
- * Part 2 (--trace-segments) shows all four complete segments; there the
- * 256 words are printed compactly as address:value, eight per line.
- * Nothing here changes the CPU; all state changes happen in cpu.c.
- */
+/* Formatting and snapshot output for CPU execution traces. */
 #include <string.h>
 #include "trace.h"
 
 #define LINE 256
 
-/* Text of the three clock ticks of the instruction being traced. */
 typedef struct { char phase[3][LINE]; } TickText;
 
 /* 16-bit word -> "0010 0000 0100 0000" */
@@ -48,7 +37,6 @@ static void bus_text(const Bus *bus, char *buf, size_t len)
         snprintf(buf, len, "bus idle");
 }
 
-/* Clock callback from cpu.c: record what happened in this phase. */
 static void on_tick(const CPU *c, Phase phase, void *ctx)
 {
     TickText *t = ctx;
@@ -95,13 +83,11 @@ static void print_segment(FILE *out, const CPU *c, const TraceRange *r)
                 ((a - r->first + 1) % 8 == 0 || a == r->last) ? "\n" : " ");
 }
 
-/* Print CPU contents and the RAM ranges. */
 static void print_state(FILE *out, const CPU *c,
                         const TraceRange *ranges, size_t count)
 {
     char bits[24];
 
-    /* CPU: general registers, special registers, ALU and flags */
     fprintf(out, "  GPR ");
     for (unsigned i = 0; i < NUM_REGS; ++i)
         fprintf(out, " R%u=0x%04X(%u)", i, (unsigned)c->regs[i], (unsigned)c->regs[i]);
@@ -115,7 +101,6 @@ static void print_state(FILE *out, const CPU *c,
     else
         fprintf(out, "  ALU  idle                          FLAGS Z=%u N=%u\n", c->z, c->n);
 
-    /* RAM: whole segments compactly (Part 2), otherwise one row per word */
     int header = 0;
     for (size_t i = 0; i < count; ++i) {
         if (whole_segment(&ranges[i])) {
@@ -135,7 +120,6 @@ static void print_state(FILE *out, const CPU *c,
     }
 }
 
-/* Snapshot header, optional clock ticks, then the CPU/RAM state. */
 static int print_block(FILE *out, const CPU *c, int executed, const TickText *ticks,
                        const TraceRange *ranges, size_t count)
 {
@@ -176,11 +160,9 @@ int trace_run(CPU *c, unsigned long limit, FILE *out,
     TickText ticks;
     int status = 0;
 
-    /* Show the program as loaded into RAM */
     if (out && trace_snapshot(out, c, -1, ranges, count))
         return -1;
 
-    /* Hook the clock so each phase is recorded */
     if (out) {
         c->on_tick = on_tick;
         c->tick_ctx = &ticks;
@@ -201,7 +183,6 @@ int trace_run(CPU *c, unsigned long limit, FILE *out,
         }
     }
 
-    /* Unhook the tracer */
     c->on_tick = NULL;
     c->tick_ctx = NULL;
 

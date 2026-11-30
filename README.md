@@ -54,7 +54,7 @@ CMPE 220 team project: **CPU Design** (Part 1) and **Program Layout & Execution*
 |---|---|---|
 | Text | 0x00–0x3F | Program code |
 | Data | 0x40–0x7F | Global variables |
-| Heap | 0x80–0xBF | Dynamic data (used in Part 2) |
+| Heap | 0x80–0xBF | Available for dynamic data; unused by the recursive program |
 | Stack | 0xC0–0xFF | Return addresses and saved registers (used in Part 2). Grows down from 0xFF |
 
 ### Instruction Formats
