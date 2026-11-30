@@ -5,7 +5,6 @@
 
 uint16_t factorial(uint16_t n)
 {
-    /* Each call waits for the smaller problem before multiplying its n. */
     if (n == 0) return 1;
     return (uint16_t)((uint32_t)n * factorial((uint16_t)(n - 1)));
 }

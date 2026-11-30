@@ -1,14 +1,4 @@
-/*
- * recursive.c -- Part 2 checks.
- *
- * For n = 0, 1, 4, 8 runs the recursive factorial and checks:
- *   - the result agrees with the native C program
- *   - every snapshot prints all four segments and all 256 RAM words
- *   - the heap stays empty (no dynamic allocation)
- *   - each CALL saves its return address (and the parent's n) on the stack
- *   - one RET per CALL, the stack depth is 2 words per call,
- *     and SP is back at 0x100 at the end
- */
+/* Part 2 checks for recursive results, four-segment traces, and stack restoration. */
 #include "run.h"
 
 #define MAX_BLOCKS 256
