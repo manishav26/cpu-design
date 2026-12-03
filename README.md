@@ -93,16 +93,17 @@ Two-pass assembler (`src/assembler.c`):
 - Reports an error for jump targets outside the text segment and `.word` values that don't fit in 16 bits
 
 ```asm
-        .text
-start:  LOAD  R0, [base]     ; direct address
-        LDI   R2, 1
-loop:   MUL   R2, R0
-        JNZ   loop
-        HALT
-        .data
-base:   .word 8
-```
+.text
+    LOAD R0, [input]
+    MUL R0, R0
+    STORE R0, [result]
+    HALT
 
+.data
+input:  .word 8
+result: .word 0
+```
+The program calculates 8² = 64 and stores the result at address 0x41.
 ### Simulator Code Structure
 
 | Part of the CPU | Code |
