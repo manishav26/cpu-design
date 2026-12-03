@@ -125,7 +125,7 @@ base:   .word 8
 
 ### Build and Run
 
-Needs a C compiler, `make` and Python 3 (for tests).
+Needs a C compiler,`make`.
 
 ```sh
 make                                          # build simulator + native C versions
@@ -203,5 +203,3 @@ mode retains its compact instruction/data block for Part 1. Both modes run the
 same CPU engine. `make test` checks native C agreement, saved return addresses,
 saved n values, call/return counts, full segment coverage and stack restoration.
 
-The CPU Design PDF remains focused on Part 1. The recursive example and its
-four-segment trace provide execution evidence for a separate Part 2 report.
